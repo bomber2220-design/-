@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>かんたん書類あんない（テスト版）</title>
   <style>
     :root {
@@ -201,7 +201,6 @@
       border: none;
     }
 
-    /* 課金ロック画面（モーダル） */
     .paywall-box {
       background: #fff8e7;
       border: 3px solid #e09f1f;
@@ -299,7 +298,7 @@
           <button type="button" id="saveKeyBtn" class="btn-secondary">保存</button>
         </div>
         <div class="hint">
-          ※スマホ内にのみ保存されます。マイナンバーや住所・氏名は隠すか写らないように撮ってください。
+          ※APIキーはこのスマホ内にのみ保存されます。写した書類の画像はGoogleのGemini APIに送られ、無料枠では内容がGoogleのサービス改善に使われる場合があります。マイナンバー・住所・氏名などは隠すか、写らないように撮ってください。
         </div>
       </details>
     </section>
@@ -364,8 +363,8 @@
       </div>
     </section>
 
-    <!-- 開発・検証用コントロール -->
-    <div class="dev-panel">
+    <!-- 開発・検証用コントロール（URLの末尾に #dev を付けると表示） -->
+    <div class="dev-panel hidden" id="devPanel">
       <strong>🛠 開発テスト用スイッチ（本番では消します）</strong><br />
       <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
         <button type="button" id="resetQuotaBtn" style="font-size:13px; padding:6px 10px;">
@@ -383,6 +382,7 @@
     const USAGE_KEY = "kantanshorui_usage_count_v1";
     const PRO_KEY = "kantanshorui_is_pro_v1";
     const FREE_LIMIT = 3;
+    const MAX_IMAGES = 6;
     const MODEL = "gemini-2.5-flash";
 
     let fontScale = 1;
@@ -458,11 +458,14 @@
       }
     }
 
+    // 開発用パネルは、URLの末尾に #dev を付けたときだけ表示
+    if (location.hash === "#dev") document.getElementById("devPanel").classList.remove("hidden");
+
     // 初期化
     const savedKey = localStorage.getItem(STORAGE_KEY);
     if (savedKey) {
       apiKeyInput.value = savedKey;
-      apiDetails.removeAttribute("open"); // 保存済みなら自動で閉じる
+      apiDetails.removeAttribute("open");
     }
     updateQuotaUI();
 
@@ -523,6 +526,10 @@
 
       for (const file of Array.from(fileList)) {
         if (!file.type.startsWith("image/")) continue;
+        if (images.length >= MAX_IMAGES) {
+          errorMsg.textContent = `一度に使える写真は${MAX_IMAGES}枚までです。`;
+          break;
+        }
         const resized = await readAndResizeImage(file, 1600, 0.82);
         images.push({
           id: String(Date.now() + Math.random()),
@@ -617,6 +624,16 @@
 [NOTES]
 （裏面や2枚目以降に書かれがちな注意点・期限・問い合わせ先など、忘れやすいポイントを箇条書き「・」で書く。なければ「とくにありません。」と書く）`;
 
+    function friendlyError(status, rawMsg) {
+      const m = (rawMsg || "").toLowerCase();
+      if (status === 429) return "利用回数の上限に達しました。1〜2分待ってからもう一度お試しください。それでもだめなら、今日の無料枠を使い切った可能性があります（明日また使えます）。";
+      if (status === 503 || status === 500) return "いま Google 側が混み合っています。少し待ってからもう一度お試しください。";
+      if (status === 404) return "使うAIモデルが見つかりません。アプリのモデル名の設定を確認してください。";
+      if (status === 403 || (status === 400 && m.includes("api key"))) return "APIキーが正しくないか、このサイトで使う許可がありません。キーを確認してください。";
+      if (status === 400) return "画像を読み取れませんでした。写真を撮り直すか、枚数を減らしてお試しください。";
+      return `通信エラー（${status}）${rawMsg ? "：" + rawMsg : ""}`;
+    }
+
     analyzeBtn.addEventListener("click", async () => {
       stopSpeech();
       statusMsg.textContent = "";
@@ -645,18 +662,27 @@
         });
 
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const response = await fetch(url, {
+        const requestInit = {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
             contents: [{ role: "user", parts }]
           })
-        });
+        };
 
-        const data = await response.json();
+        let response = await fetch(url, requestInit);
+        // 混み合い・一時的な制限のときは、1回だけ自動でやり直す
+        if (response.status === 429 || response.status === 503) {
+          statusMsg.textContent = "混み合っています。少し待ってやり直しています...";
+          await new Promise((r) => setTimeout(r, 6000));
+          response = await fetch(url, requestInit);
+        }
+
+        let data = {};
+        try { data = await response.json(); } catch {}
         if (!response.ok) {
-          throw new Error(data.error?.message || `通信エラー（${response.status}）`);
+          throw new Error(friendlyError(response.status, data.error?.message || ""));
         }
 
         const rawText =
@@ -673,13 +699,17 @@
         statusMsg.textContent = "わかりやすくまとまりました！";
         resultCard.scrollIntoView({ behavior: "smooth", block: "start" });
       } catch (err) {
-        errorMsg.textContent = "エラー：" + err.message;
+        statusMsg.textContent = "";
+        errorMsg.textContent = err instanceof TypeError
+          ? "通信できませんでした。電波やWi-Fiを確認して、もう一度お試しください。"
+          : "エラー：" + err.message;
       } finally {
         updateAnalyzeButtonState();
       }
     });
 
     function renderSections(text) {
+      text = text.replace(/\*\*/g, "");
       const leadMatch = text.match(/\[LEAD\]\s*([\s\S]*?)(?=\n\[STEPS\]|$)/i);
       const stepsMatch = text.match(/\[STEPS\]\s*([\s\S]*?)(?=\n\[EXPLAIN\]|$)/i);
       const explainMatch = text.match(/\[EXPLAIN\]\s*([\s\S]*?)(?=\n\[NOTES\]|$)/i);
