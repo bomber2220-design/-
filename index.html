@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>かんたん書類あんない（テスト版）</title>
+  <style>
+    :root {
+      --bg-cream: #fbf7ee;
+      --card-bg: #fffdf9;
+      --text-main: #1f1f1f;
+      --text-sub: #4a4a4a;
+      --accent: #1f6feb;
+      --accent-dark: #154fa8;
+      --warn-bg: #fff0e6;
+      --warn-border: #e06c1f;
+      --border: #e5dec9;
+      --font-scale: 1;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 14px;
+      background-color: var(--bg-cream);
+      color: var(--text-main);
+      font-family: "Hiragino Maru Gothic ProN", "BIZ UDPGothic", "Meiryo", sans-serif;
+      font-size: calc(18px * var(--font-scale));
+      line-height: 1.85;
+      letter-spacing: 0.03em;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto 70px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: calc(22px * var(--font-scale));
+      line-height: 1.3;
+    }
+
+    .badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #efe7d3;
+      padding: 8px 14px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      font-size: calc(15px * var(--font-scale));
+      font-weight: bold;
+    }
+
+    .badge-pro {
+      background: #1f6feb;
+      color: #fff;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+    }
+
+    .font-controls {
+      display: flex;
+      gap: 6px;
+    }
+
+    button {
+      cursor: pointer;
+      font-family: inherit;
+      font-size: calc(16px * var(--font-scale));
+      font-weight: bold;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background-color: var(--card-bg);
+      color: var(--text-main);
+      padding: 10px 14px;
+      touch-action: manipulation;
+    }
+
+    button:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      width: 100%;
+      padding: 16px;
+      font-size: calc(20px * var(--font-scale));
+      margin-top: 12px;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background-color: #eef4ff;
+      border-color: #9ec0f8;
+      color: #103b7a;
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    details summary {
+      cursor: pointer;
+      font-weight: bold;
+      font-size: calc(15px * var(--font-scale));
+      color: var(--text-sub);
+    }
+
+    .api-input-group {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    input[type="password"] {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 12px;
+      font-size: 16px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+    }
+
+    .hint {
+      font-size: calc(13px * var(--font-scale));
+      color: var(--text-sub);
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    .photo-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 480px) {
+      .photo-actions { grid-template-columns: 1fr; }
+    }
+
+    .thumb-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .thumb-item {
+      position: relative;
+      background: #f5efe2;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 6px;
+      text-align: center;
+    }
+
+    .thumb-item img {
+      width: 100%;
+      height: 100px;
+      object-fit: cover;
+      border-radius: 8px;
+      display: block;
+    }
+
+    .thumb-label {
+      font-size: 13px;
+      font-weight: bold;
+      margin-top: 4px;
+    }
+
+    .remove-btn {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      padding: 2px 8px;
+      font-size: 14px;
+      border-radius: 999px;
+      background: #d93829;
+      color: #fff;
+      border: none;
+    }
+
+    /* 課金ロック画面（モーダル） */
+    .paywall-box {
+      background: #fff8e7;
+      border: 3px solid #e09f1f;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .paywall-title {
+      font-size: calc(20px * var(--font-scale));
+      font-weight: bold;
+      color: #8a5300;
+      margin-bottom: 8px;
+    }
+
+    .result-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .section-box {
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      border: 2px solid var(--border);
+      background-color: #ffffff;
+    }
+
+    .section-lead {
+      background-color: var(--warn-bg);
+      border-color: var(--warn-border);
+    }
+
+    .section-title {
+      font-weight: bold;
+      font-size: calc(18px * var(--font-scale));
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .section-body {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      font-weight: bold;
+      color: var(--accent-dark);
+    }
+
+    .error-msg {
+      margin-top: 10px;
+      font-weight: bold;
+      color: #b91c1c;
+    }
+
+    .dev-panel {
+      margin-top: 24px;
+      padding: 12px;
+      border: 1px dashed #aaa;
+      border-radius: 12px;
+      font-size: 14px;
+      color: #555;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>かんたん書類あんない</h1>
+      <div class="font-controls">
+        <button type="button" id="fontDownBtn">小</button>
+        <button type="button" id="fontUpBtn">大</button>
+      </div>
+    </header>
+
+    <!-- 無料枠カウンター -->
+    <div class="badge-row">
+      <span id="quotaText">無料おためし：あと 3 回</span>
+      <span id="planBadge" class="badge-pro hidden">有料プラン中</span>
+    </div>
+
+    <!-- APIキー設定（折り畳み可能） -->
+    <section class="card">
+      <details id="apiDetails" open>
+        <summary>⚙️ テスト用APIキー設定（タップで開閉）</summary>
+        <div class="api-input-group">
+          <input type="password" id="apiKeyInput" placeholder="AIzaSy... を貼り付け" autocomplete="off" />
+          <button type="button" id="saveKeyBtn" class="btn-secondary">保存</button>
+        </div>
+        <div class="hint">
+          ※スマホ内にのみ保存されます。マイナンバーや住所・氏名は隠すか写らないように撮ってください。
+        </div>
+      </details>
+    </section>
+
+    <!-- 3回終了後の課金案内エリア -->
+    <section id="paywallSection" class="paywall-box hidden">
+      <div class="paywall-title">無料おためし（3回）が終わりました</div>
+      <p style="margin: 8px 0 14px;">
+        つづけて使うには、月額プラン（使い放題）への登録が必要です。
+      </p>
+      <button type="button" id="mockSubscribeBtn" class="btn-primary" style="background:#d97706; border-color:#d97706;">
+        月額プランに登録する（テスト体験）
+      </button>
+    </section>
+
+    <!-- メイン操作エリア -->
+    <section class="card">
+      <div class="photo-actions">
+        <button type="button" id="cameraBtn" class="btn-secondary">📷 カメラで撮る</button>
+        <button type="button" id="galleryBtn" class="btn-secondary">🖼️ 写真を選ぶ（複数可）</button>
+      </div>
+
+      <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" />
+      <input type="file" id="galleryInput" accept="image/*" multiple class="hidden" />
+
+      <div id="thumbGrid" class="thumb-grid"></div>
+
+      <button type="button" id="analyzeBtn" class="btn-primary" disabled>
+        まとめてわかりやすくする！
+      </button>
+      <div id="statusMsg" class="status-msg" role="status"></div>
+      <div id="errorMsg" class="error-msg" role="alert"></div>
+    </section>
+
+    <!-- 要約結果 -->
+    <section id="resultCard" class="card hidden">
+      <div class="result-toolbar">
+        <button type="button" id="speakBtn" class="btn-secondary">🔊 声で聞く</button>
+        <button type="button" id="stopSpeakBtn" class="hidden">⏹️ 止める</button>
+        <button type="button" id="copyBtn" class="btn-secondary">📋 コピー</button>
+        <button type="button" id="shareBtn" class="btn-secondary">📤 送る</button>
+      </div>
+
+      <div class="section-box section-lead">
+        <span class="section-title">1. 結局、なに？</span>
+        <div id="sec1" class="section-body"></div>
+      </div>
+
+      <div class="section-box">
+        <span class="section-title">2. やることリスト（順番どおり）</span>
+        <div id="sec2" class="section-body"></div>
+      </div>
+
+      <div class="section-box">
+        <span class="section-title">3. やさしい説明</span>
+        <div id="sec3" class="section-body"></div>
+      </div>
+
+      <div class="section-box">
+        <span class="section-title">4. わすれやすい注意点</span>
+        <div id="sec4" class="section-body"></div>
+      </div>
+    </section>
+
+    <!-- 開発・検証用コントロール -->
+    <div class="dev-panel">
+      <strong>🛠 開発テスト用スイッチ（本番では消します）</strong><br />
+      <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" id="resetQuotaBtn" style="font-size:13px; padding:6px 10px;">
+          無料回数を0回にリセット
+        </button>
+        <button type="button" id="toggleProBtn" style="font-size:13px; padding:6px 10px;">
+          有料/無料を切り替え
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "kantanshorui_api_key_v1";
+    const USAGE_KEY = "kantanshorui_usage_count_v1";
+    const PRO_KEY = "kantanshorui_is_pro_v1";
+    const FREE_LIMIT = 3;
+    const MODEL = "gemini-3.8-flash";
+
+    let fontScale = 1;
+    let images = [];
+
+    const apiKeyInput = document.getElementById("apiKeyInput");
+    const apiDetails = document.getElementById("apiDetails");
+    const quotaText = document.getElementById("quotaText");
+    const planBadge = document.getElementById("planBadge");
+    const paywallSection = document.getElementById("paywallSection");
+    const cameraBtn = document.getElementById("cameraBtn");
+    const galleryBtn = document.getElementById("galleryBtn");
+    const cameraInput = document.getElementById("cameraInput");
+    const galleryInput = document.getElementById("galleryInput");
+    const thumbGrid = document.getElementById("thumbGrid");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const statusMsg = document.getElementById("statusMsg");
+    const errorMsg = document.getElementById("errorMsg");
+    const resultCard = document.getElementById("resultCard");
+    const sec1 = document.getElementById("sec1");
+    const sec2 = document.getElementById("sec2");
+    const sec3 = document.getElementById("sec3");
+    const sec4 = document.getElementById("sec4");
+    const speakBtn = document.getElementById("speakBtn");
+    const stopSpeakBtn = document.getElementById("stopSpeakBtn");
+
+    function getUsageCount() {
+      return parseInt(localStorage.getItem(USAGE_KEY) || "0", 10);
+    }
+    function setUsageCount(n) {
+      localStorage.setItem(USAGE_KEY, String(n));
+      updateQuotaUI();
+    }
+    function isPro() {
+      return localStorage.getItem(PRO_KEY) === "true";
+    }
+    function setPro(flag) {
+      localStorage.setItem(PRO_KEY, flag ? "true" : "false");
+      updateQuotaUI();
+    }
+
+    function updateQuotaUI() {
+      const pro = isPro();
+      const used = getUsageCount();
+      const remaining = Math.max(0, FREE_LIMIT - used);
+
+      if (pro) {
+        quotaText.textContent = "使い放題プラン（回数制限なし）";
+        planBadge.classList.remove("hidden");
+        paywallSection.classList.add("hidden");
+      } else {
+        planBadge.classList.add("hidden");
+        if (remaining > 0) {
+          quotaText.textContent = `無料おためし：あと ${remaining} 回（全${FREE_LIMIT}回）`;
+          paywallSection.classList.add("hidden");
+        } else {
+          quotaText.textContent = "無料おためし：0 回（上限に達しました）";
+          paywallSection.classList.remove("hidden");
+        }
+      }
+      updateAnalyzeButtonState();
+    }
+
+    function updateAnalyzeButtonState() {
+      const blocked = !isPro() && getUsageCount() >= FREE_LIMIT;
+      analyzeBtn.disabled = images.length === 0 || blocked;
+      if (blocked) {
+        analyzeBtn.textContent = "無料おためし終了（上のプラン登録へ）";
+      } else if (images.length > 0) {
+        analyzeBtn.textContent = `この${images.length}枚をまとめてわかりやすくする！`;
+      } else {
+        analyzeBtn.textContent = "まとめてわかりやすくする！";
+      }
+    }
+
+    // 初期化
+    const savedKey = localStorage.getItem(STORAGE_KEY);
+    if (savedKey) {
+      apiKeyInput.value = savedKey;
+      apiDetails.removeAttribute("open"); // 保存済みなら自動で閉じる
+    }
+    updateQuotaUI();
+
+    document.getElementById("saveKeyBtn").addEventListener("click", () => {
+      const val = apiKeyInput.value.trim();
+      if (!val) {
+        errorMsg.textContent = "APIキーを入力してください。";
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY, val);
+      errorMsg.textContent = "";
+      statusMsg.textContent = "APIキーを保存しました。";
+      apiDetails.removeAttribute("open");
+    });
+
+    // テスト用スイッチ類
+    document.getElementById("mockSubscribeBtn").addEventListener("click", () => {
+      setPro(true);
+      statusMsg.textContent = "テスト用の有料プランを有効にしました（使い放題）。";
+    });
+    document.getElementById("resetQuotaBtn").addEventListener("click", () => {
+      setPro(false);
+      setUsageCount(0);
+      statusMsg.textContent = "無料回数をリセットしました（あと3回）。";
+    });
+    document.getElementById("toggleProBtn").addEventListener("click", () => {
+      setPro(!isPro());
+      statusMsg.textContent = isPro() ? "有料モードに切り替えました。" : "無料モードに切り替えました。";
+    });
+
+    // 文字サイズ
+    document.getElementById("fontUpBtn").addEventListener("click", () => {
+      fontScale = Math.min(1.5, +(fontScale + 0.1).toFixed(2));
+      document.documentElement.style.setProperty("--font-scale", fontScale);
+    });
+    document.getElementById("fontDownBtn").addEventListener("click", () => {
+      fontScale = Math.max(0.9, +(fontScale - 0.1).toFixed(2));
+      document.documentElement.style.setProperty("--font-scale", fontScale);
+    });
+
+    // カメラ・画像選択
+    cameraBtn.addEventListener("click", () => cameraInput.click());
+    galleryBtn.addEventListener("click", () => galleryInput.click());
+
+    cameraInput.addEventListener("change", (e) => {
+      handleFiles(e.target.files);
+      e.target.value = "";
+    });
+    galleryInput.addEventListener("change", (e) => {
+      handleFiles(e.target.files);
+      e.target.value = "";
+    });
+
+    async function handleFiles(fileList) {
+      if (!fileList || fileList.length === 0) return;
+      statusMsg.textContent = "";
+      errorMsg.textContent = "";
+
+      for (const file of Array.from(fileList)) {
+        if (!file.type.startsWith("image/")) continue;
+        const resized = await readAndResizeImage(file, 1600, 0.82);
+        images.push({
+          id: String(Date.now() + Math.random()),
+          dataUrl: resized.dataUrl,
+          base64: resized.base64,
+          mimeType: "image/jpeg"
+        });
+      }
+      renderThumbnails();
+    }
+
+    function readAndResizeImage(file, maxEdge, quality) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxEdge || height > maxEdge) {
+              if (width >= height) {
+                height = Math.round((height * maxEdge) / width);
+                width = maxEdge;
+              } else {
+                width = Math.round((width * maxEdge) / height);
+                height = maxEdge;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL("image/jpeg", quality);
+            resolve({ dataUrl, base64: dataUrl.split(",")[1] });
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderThumbnails() {
+      thumbGrid.innerHTML = "";
+      images.forEach((item, index) => {
+        const div = document.createElement("div");
+        div.className = "thumb-item";
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "remove-btn";
+        delBtn.textContent = "×";
+        delBtn.addEventListener("click", () => {
+          images = images.filter((x) => x.id !== item.id);
+          renderThumbnails();
+        });
+
+        const img = document.createElement("img");
+        img.src = item.dataUrl;
+        img.alt = `${index + 1}枚目`;
+
+        const label = document.createElement("div");
+        label.className = "thumb-label";
+        label.textContent = `${index + 1}枚目`;
+
+        div.appendChild(delBtn);
+        div.appendChild(img);
+        div.appendChild(label);
+        thumbGrid.appendChild(div);
+      });
+      updateAnalyzeButtonState();
+    }
+
+    const SYSTEM_PROMPT = `あなたは、市役所や国からの案内文、保険・年金のお知らせ、会社のややこしい指示書などを、小学生でも迷わずわかる言葉に整理するアシスタントです。
+複数枚の画像が渡された場合は、1枚目から順番にすべてつなぎ合わせて、全体として「結局なにをすればよいか」を1つにまとめてください。
+
+【絶対のルール】
+- むずかしい役所言葉・専門用語・かたい表現は使わない。使う場合はすぐ横にやさしい言い換えをつける。
+- 1つの文はできるだけ短く（20〜30文字目安）、1つの文に1つの意味だけを入れる。
+- 期限・提出先・お金の増減（もらえる／払う）ははっきり書く。
+- 必ず以下の4つの見出し（[LEAD] [STEPS] [EXPLAIN] [NOTES]）で区切って出力すること。余計な前置きや後書きは不要。
+
+[LEAD]
+（1〜2行で、この書類が何なのか、行動が必要か・何もしなくてよいかを断定する）
+
+[STEPS]
+（やるべきことを順番どおりに「1. 〜」「2. 〜」と書く。やることがない場合は「いま、あなたがやることはありません。」と書く）
+
+[EXPLAIN]
+（書類の中身を小学生でもわかるやさしい言葉で短く説明する）
+
+[NOTES]
+（裏面や2枚目以降に書かれがちな注意点・期限・問い合わせ先など、忘れやすいポイントを箇条書き「・」で書く。なければ「とくにありません。」と書く）`;
+
+    analyzeBtn.addEventListener("click", async () => {
+      stopSpeech();
+      statusMsg.textContent = "";
+      errorMsg.textContent = "";
+
+      if (!isPro() && getUsageCount() >= FREE_LIMIT) {
+        updateQuotaUI();
+        return;
+      }
+
+      const apiKey = apiKeyInput.value.trim() || localStorage.getItem(STORAGE_KEY) || "";
+      if (!apiKey) {
+        errorMsg.textContent = "上の「テスト用APIキー設定」からAPIキーを入力して保存してください。";
+        apiDetails.setAttribute("open", "");
+        return;
+      }
+
+      analyzeBtn.disabled = true;
+      statusMsg.textContent = `${images.length}枚の書類を読み取っています...`;
+
+      try {
+        const parts = [{ text: `全部で${images.length}枚の書類です。順番どおりに読み取ってまとめてください。` }];
+        images.forEach((img, idx) => {
+          parts.push({ text: `【${idx + 1}枚目】` });
+          parts.push({ inline_data: { mime_type: img.mimeType, data: img.base64 } });
+        });
+
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const response = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
+            contents: [{ role: "user", parts }]
+          })
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error?.message || `通信エラー（${response.status}）`);
+        }
+
+        const rawText =
+          data.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("\n").trim() || "";
+        if (!rawText) throw new Error("結果が空でした。もう一度お試しください。");
+
+        renderSections(rawText);
+        resultCard.classList.remove("hidden");
+
+        // 成功したら無料カウントを1増やす
+        if (!isPro()) {
+          setUsageCount(getUsageCount() + 1);
+        }
+        statusMsg.textContent = "わかりやすくまとまりました！";
+        resultCard.scrollIntoView({ behavior: "smooth", block: "start" });
+      } catch (err) {
+        errorMsg.textContent = "エラー：" + err.message;
+      } finally {
+        updateAnalyzeButtonState();
+      }
+    });
+
+    function renderSections(text) {
+      const leadMatch = text.match(/\[LEAD\]\s*([\s\S]*?)(?=\n\[STEPS\]|$)/i);
+      const stepsMatch = text.match(/\[STEPS\]\s*([\s\S]*?)(?=\n\[EXPLAIN\]|$)/i);
+      const explainMatch = text.match(/\[EXPLAIN\]\s*([\s\S]*?)(?=\n\[NOTES\]|$)/i);
+      const notesMatch = text.match(/\[NOTES\]\s*([\s\S]*?)$/i);
+
+      if (leadMatch || stepsMatch || explainMatch || notesMatch) {
+        sec1.textContent = (leadMatch?.[1] || "").trim() || "（読み取れませんでした）";
+        sec2.textContent = (stepsMatch?.[1] || "").trim() || "（読み取れませんでした）";
+        sec3.textContent = (explainMatch?.[1] || "").trim() || "（読み取れませんでした）";
+        sec4.textContent = (notesMatch?.[1] || "").trim() || "とくにありません。";
+      } else {
+        sec1.textContent = text;
+        sec2.textContent = "";
+        sec3.textContent = "";
+        sec4.textContent = "";
+      }
+    }
+
+    function getCombinedText() {
+      return [
+        "【1. 結局、なに？】\n" + sec1.textContent.trim(),
+        "【2. やることリスト】\n" + sec2.textContent.trim(),
+        "【3. やさしい説明】\n" + sec3.textContent.trim(),
+        "【4. わすれやすい注意点】\n" + sec4.textContent.trim()
+      ].join("\n\n");
+    }
+
+    speakBtn.addEventListener("click", () => {
+      if (!("speechSynthesis" in window)) return;
+      stopSpeech();
+      const utter = new SpeechSynthesisUtterance(getCombinedText());
+      utter.lang = "ja-JP";
+      utter.rate = 0.95;
+      utter.onend = () => stopSpeakBtn.classList.add("hidden");
+      utter.onerror = () => stopSpeakBtn.classList.add("hidden");
+      stopSpeakBtn.classList.remove("hidden");
+      window.speechSynthesis.speak(utter);
+    });
+
+    stopSpeakBtn.addEventListener("click", stopSpeech);
+    function stopSpeech() {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      stopSpeakBtn.classList.add("hidden");
+    }
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(getCombinedText());
+        statusMsg.textContent = "コピーしました。LINEなどに貼り付けられます。";
+      } catch {
+        errorMsg.textContent = "コピーできませんでした。";
+      }
+    });
+
+    document.getElementById("shareBtn").addEventListener("click", async () => {
+      const text = getCombinedText();
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "かんたん書類あんない", text });
+        } catch {}
+      } else {
+        await navigator.clipboard.writeText(text);
+        statusMsg.textContent = "共有メニューが使えないためコピーしました。";
+      }
+    });
+  </script>
+</body>
+</html>
